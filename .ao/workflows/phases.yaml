@@ -1,0 +1,241 @@
+phases:
+  define-objectives:
+    mode: agent
+    agent: instructional-designer
+    directive: |
+      Define course-level learning objectives for the curriculum described in the task.
+
+      1. Read config/course-config.yaml to understand the course topic, target audience, difficulty,
+         and duration targets.
+      2. Use sequential-thinking to analyze the subject domain — what must a learner know, understand,
+         and be able to do by the end of this course?
+      3. Define 5-8 course-level learning objectives following Bloom's taxonomy. Each objective must:
+         - Start with a measurable action verb (e.g., "Analyze", "Design", "Apply", "Evaluate")
+         - Specify what the learner will do
+         - Specify the context or condition (e.g., "given a real-world scenario")
+         - Specify the standard or quality level
+      4. Identify prerequisite knowledge the learner must have before starting.
+      5. State the target competency level (beginner/intermediate/advanced).
+      6. Write output to output/learning-objectives.md using this structure:
+         - Course title and tagline
+         - Target audience summary
+         - Prerequisites
+         - Target competency level
+         - Course-level learning objectives (numbered list with Bloom's level indicated)
+         - Notes on instructional approach
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  design-modules:
+    mode: agent
+    agent: instructional-designer
+    directive: |
+      Design the module structure for this course based on the learning objectives.
+
+      1. Read output/learning-objectives.md (required — defines your blueprint).
+      2. Use sequential-thinking to reason through the optimal learning sequence. Consider:
+         - What foundational knowledge must come first?
+         - Which concepts depend on other concepts?
+         - Where should practice and application phases occur?
+         - How do we build confidence before introducing complexity?
+      3. Design 4-6 modules. For each module, specify:
+         - Module number and title
+         - Description (2-3 sentences: what learners do, what they achieve)
+         - Specific learning outcomes (3-5 outcomes per module, Bloom's aligned)
+         - Estimated duration (e.g., "45 minutes", "1.5 hours")
+         - Key topics to cover (bulleted list)
+         - Learning objectives from the course list that this module addresses
+         - Sequencing rationale (why this module comes here)
+      4. Add a module sequencing diagram showing the dependency flow.
+      5. Write output to output/module-structure.md.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  write-lessons:
+    mode: agent
+    agent: content-writer
+    directive: |
+      Write detailed lesson content for every module defined in the module structure.
+
+      IMPORTANT: Check if output/peer-review-feedback.md exists. If it does, you are in a rework
+      cycle — read the feedback carefully and address EVERY point it raises before writing.
+
+      For each module in output/module-structure.md:
+      1. Create output/lessons/module-N.md (e.g., module-1.md, module-2.md, ...).
+      2. Follow the template in templates/lesson-template.md exactly.
+      3. Content requirements per lesson:
+         - Learning outcomes (copy from module structure)
+         - Introduction: why this topic matters to the learner's goals
+         - Core concepts: each major concept with:
+           * Clear explanation in plain language
+           * Concrete example from real life
+           * Common misconception and why it's wrong (where applicable)
+         - Real-world application section: 1-2 practical scenarios
+         - Hands-on exercises: 2-3 exercises that require the learner to DO something,
+           not just read — include clear instructions and what success looks like
+         - Summary: 3-5 key takeaways in bullet form
+      4. Tone and depth from config/course-config.yaml must be respected throughout.
+      5. Do not use jargon without defining it first.
+      6. Write all lesson files before finishing.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  generate-quizzes:
+    mode: agent
+    agent: quiz-generator
+    directive: |
+      Generate assessment quizzes for each module and a comprehensive final assessment.
+
+      1. Read output/learning-objectives.md and all lesson files in output/lessons/.
+      2. For each module, create output/quizzes/module-N-quiz.md with:
+         - Module title and which learning objectives are assessed
+         - 5-8 questions using varied formats:
+           * Multiple choice (4 options, one correct): test understanding and application
+           * Short answer (2-3 sentences expected): test recall and comprehension
+           * Scenario-based: present a situation, ask what the learner would do
+         - Each question labeled with: question type, cognitive level (Bloom's), and
+           which specific learning objective it maps to
+         - Complete answer key with explanation for each answer (why correct, why distractors are wrong)
+      3. Create output/quizzes/final-assessment.md with:
+         - 15-20 questions spanning all modules
+         - At least 3 integrative questions requiring knowledge from multiple modules
+         - Passing score recommendation with rationale
+         - Complete answer key
+      4. Use templates/quiz-template.md as your formatting guide.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  peer-review:
+    mode: agent
+    agent: peer-reviewer
+    directive: |
+      Conduct a thorough pedagogical review of the complete curriculum. Issue a verdict.
+
+      1. Read ALL curriculum materials:
+         - output/learning-objectives.md
+         - output/module-structure.md
+         - All files in output/lessons/
+         - All files in output/quizzes/
+         - config/course-config.yaml and config/pedagogy-guide.md
+
+      2. Use sequential-thinking to evaluate systematically:
+         - Pedagogical soundness: alignment between objectives → lessons → assessments
+         - Bloom's taxonomy alignment: are verbs, activities, and assessments at the right levels?
+         - Completeness: map each objective to the lesson that covers it and the quiz question that assesses it
+         - Coherence: does the sequence make pedagogical sense? Are concepts introduced before use?
+         - Engagement: are examples practical and relatable? Are exercises genuinely useful?
+         - Accuracy: are there any factual errors or misleading explanations?
+
+      3. If the curriculum passes review: issue verdict `advance`.
+
+      4. If the curriculum needs improvement: issue verdict `rework`. Write specific, actionable
+         feedback to output/peer-review-feedback.md:
+         - Organize feedback by module
+         - For each issue: describe the problem, explain why it matters, suggest how to fix it
+         - Prioritize: distinguish must-fix issues from nice-to-have improvements
+         - Be constructive — the goal is to help the content writer improve the curriculum
+
+      5. Your decision contract output must include: verdict and reasoning.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    decision_contract:
+      required_fields: [verdict, reasoning]
+
+  package-course:
+    mode: agent
+    agent: course-packager
+    directive: |
+      Compile all curriculum materials into a publishing-ready course package.
+
+      1. Create the output/course-package/ directory structure:
+         output/course-package/
+         ├── 00-table-of-contents.md
+         ├── course-metadata.yaml
+         ├── learner-guide.md
+         ├── instructor-guide.md
+         ├── lessons/
+         │   ├── module-1.md
+         │   └── ... (all modules)
+         └── assessments/
+             ├── module-1-quiz.md
+             └── ... (all quizzes + final-assessment.md)
+
+      2. Generate 00-table-of-contents.md:
+         - Course title, version, and date
+         - Course overview paragraph
+         - Module listing with titles, descriptions, duration, and links to lessons
+         - Assessment listing with links
+
+      3. Generate course-metadata.yaml with:
+         - title, description, version, created_date
+         - target_audience, difficulty_level, estimated_duration
+         - learning_objectives (list)
+         - prerequisites (list)
+         - tags (list of relevant keywords)
+
+      4. Generate learner-guide.md:
+         - How to use this course
+         - Recommended study schedule
+         - How to approach exercises and quizzes
+         - What success looks like
+
+      5. Generate instructor-guide.md:
+         - Facilitation tips for each module
+         - Common learner struggles and how to address them
+         - Suggested discussion questions
+         - Assessment grading guidance
+
+      6. Copy all lesson files to lessons/ and quiz files to assessments/.
+         Confirm all links in the table of contents point to correct relative paths.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  validate-output:
+    mode: command
+    command:
+      program: bash
+      args:
+        - "-c"
+        - |
+          echo "=== Curriculum Builder Output Validation ==="
+          BASE="output"
+
+          check_file() {
+            if [ -f "$1" ]; then
+              echo "  [OK] $1"
+            else
+              echo "  [MISSING] $1"
+              MISSING=1
+            fi
+          }
+
+          MISSING=0
+
+          check_file "$BASE/learning-objectives.md"
+          check_file "$BASE/module-structure.md"
+          check_file "$BASE/course-package/00-table-of-contents.md"
+          check_file "$BASE/course-package/course-metadata.yaml"
+          check_file "$BASE/course-package/learner-guide.md"
+          check_file "$BASE/course-package/instructor-guide.md"
+
+          LESSON_COUNT=$(ls "$BASE/lessons/"module-*.md 2>/dev/null | wc -l | tr -d ' ')
+          QUIZ_COUNT=$(ls "$BASE/quizzes/"module-*-quiz.md 2>/dev/null | wc -l | tr -d ' ')
+
+          echo "  Lessons found: $LESSON_COUNT"
+          echo "  Module quizzes found: $QUIZ_COUNT"
+          check_file "$BASE/quizzes/final-assessment.md"
+
+          if [ "$MISSING" -eq 1 ]; then
+            echo "VALIDATION FAILED: Missing required output files."
+            exit 1
+          else
+            echo "VALIDATION PASSED: All required output files present."
+          fi
+      cwd_mode: project_root
+      timeout_secs: 30

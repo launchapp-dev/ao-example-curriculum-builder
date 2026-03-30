@@ -1,0 +1,42 @@
+# Course Configuration
+# Edit this file to customize curriculum generation for your specific course.
+
+# ── Course Identity ──────────────────────────────────────────────────────────
+course_topic: "Introduction to Data Analysis with Python"
+course_title: "Data Analysis with Python: From Spreadsheets to Insights"
+course_tagline: "Transform raw data into actionable insights using Python's data stack"
+
+# ── Audience ─────────────────────────────────────────────────────────────────
+target_audience: "Business analysts and Excel power users who want to level up to Python"
+audience_background: |
+  Learners are comfortable with spreadsheets and basic statistics. They understand
+  concepts like averages, filtering, and pivot tables. They have little to no
+  programming experience but are motivated by practical outcomes.
+
+difficulty_level: beginner  # beginner | intermediate | advanced
+prerequisites:
+  - Basic arithmetic and statistics (mean, median, percentage)
+  - Comfort using a spreadsheet application (Excel or Google Sheets)
+  - No Python experience required
+
+# ── Duration ─────────────────────────────────────────────────────────────────
+total_estimated_hours: 8
+module_duration_target: "60-90 minutes per module"
+modules_target: 5  # Target number of modules (instructional designer may adjust)
+
+# ── Content Style ─────────────────────────────────────────────────────────────
+tone: professional-yet-approachable  # formal | professional-yet-approachable | conversational
+explanation_depth: thorough          # concise | thorough | comprehensive
+example_style: business-scenarios    # abstract | business-scenarios | technical
+use_analogies: true                  # Use Excel analogies to explain Python concepts
+
+# ── Assessment Settings ───────────────────────────────────────────────────────
+questions_per_module_quiz: 6        # Aim for this many questions per module
+final_assessment_questions: 18      # Questions in the final exam
+passing_score_percent: 75           # Recommended passing score
+
+# ── Formatting Preferences ────────────────────────────────────────────────────
+lesson_format: markdown
+use_code_blocks: true               # Show Python code examples
+max_lesson_length_words: 2000       # Approximate max per lesson (quality over quantity)
+include_further_reading: true

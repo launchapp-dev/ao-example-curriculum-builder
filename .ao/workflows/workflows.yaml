@@ -1,0 +1,30 @@
+default_workflow_ref: generate-curriculum
+
+workflows:
+  - id: generate-curriculum
+    name: "Generate Curriculum"
+    description: >
+      Full curriculum generation pipeline: define learning objectives, design module structure,
+      write lesson content, generate quizzes, run pedagogical peer review (with rework loop),
+      validate output, and package the final course.
+    phases:
+      - define-objectives
+      - design-modules
+      - write-lessons
+      - generate-quizzes
+      - peer-review:
+          on_verdict:
+            rework:
+              target: write-lessons
+            advance:
+              target: validate-output
+          max_rework_attempts: 3
+      - validate-output
+      - package-course
+    post_success:
+      merge:
+        strategy: squash
+        target_branch: main
+        create_pr: true
+        auto_merge: true
+        cleanup_worktree: true
